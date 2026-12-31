@@ -1,0 +1,259 @@
+import "./style.css";
+import { memories, media } from "./memories.js";
+
+const app = document.querySelector("#app");
+let cleanup = () => {},
+  version = 0;
+const storyUrl = (id) => "#/memory/" + id;
+function opening() {
+  const prints = [
+    ["mountain", "By the lake"],
+    ["desk", "At my desk"],
+    ["coast", "The last light"],
+  ];
+  app.innerHTML =
+    '<section class="hero"><div class="copy"><div class="byline">My 2026 in summary</div><h1>I <em>survived.</em></h1><p class="quote">My greatest achievement in 2026 was that I survived. As much as I try to downplay it, I went through hell and made it out alive.</p><a class="cta" href="#/room">Walk with me <span aria-hidden="true">→</span></a></div><div class="prints">' +
+    prints
+      .map(
+        ([file, title], i) =>
+          '<figure class="print p' +
+          (i + 1) +
+          '"><img src="' +
+          media(file + ".webp") +
+          '" alt=""><figcaption>' +
+          title +
+          "</figcaption></figure>",
+      )
+      .join("") +
+    "</div></section>";
+}
+async function room(current) {
+  app.innerHTML =
+    '<section class="room"><div class="room-head"><h1>The memory room.</h1><p>Look around and choose a memory.</p></div><div class="stage" aria-label="Three-dimensional gallery"></div><div class="exhibits">' +
+    memories
+      .map(
+        (m) =>
+          '<a href="' +
+          storyUrl(m.id) +
+          '"><span class="label">' +
+          m.type +
+          "</span>" +
+          m.title +
+          '<span aria-hidden="true">↗</span></a>',
+      )
+      .join("") +
+    "</div></section>";
+  const stage = app.querySelector(".stage");
+  try {
+    const { mountRoom } = await import("./room.js");
+    if (version === current)
+      cleanup = mountRoom(stage, memories, (id) => {
+        location.hash = storyUrl(id);
+      });
+  } catch {
+    stage.innerHTML =
+      '<p class="fallback">Explore the memories using the links below.</p>';
+  }
+}
+function story(m) {
+  const film = m.type === "Film",
+    reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let index = 0,
+    unlocked = 0,
+    timer,
+    paused = reduced,
+    start = null,
+    transition = 0,
+    lastWheel = 0;
+  app.innerHTML =
+    '<article class="story"><div><a href="#/room" class="back">← Memory room</a><div class="label">Sample ' +
+    m.type +
+    "</div><h1>" +
+    m.title +
+    "</h1><p>" +
+    m.description +
+    "</p>" +
+    (m.link
+      ? '<a class="project-link" href="' +
+        m.link +
+        '" target="_blank" rel="noopener">View project ↗</a>'
+      : "") +
+    '</div><div class="story-wrap"><div class="viewport" aria-label="Story carousel"></div><div class="control-row"><span class="count" aria-live="polite"></span>' +
+    (!film ? '<button class="pause"></button>' : "") +
+    '<button class="prev" aria-label="Previous slide"><span class="desktop-arrow">↑</span><span class="mobile-arrow">←</span></button><button class="next" aria-label="Next slide"><span class="desktop-arrow">↓</span><span class="mobile-arrow">→</span></button></div><p class="caption"></p></div></article>';
+  const view = app.querySelector(".viewport"),
+    prev = app.querySelector(".prev"),
+    next = app.querySelector(".next"),
+    pause = app.querySelector(".pause");
+  function schedule() {
+    clearTimeout(timer);
+    if (!film && !paused && !document.hidden && index < m.slides.length - 1)
+      timer = setTimeout(() => go(1), 7000);
+  }
+  function controls() {
+    prev.disabled = index === 0;
+    next.disabled =
+      index === m.slides.length - 1 || (film && index >= unlocked);
+    next.title =
+      film && index >= unlocked ? "Finish this clip to continue" : "Next slide";
+    if (pause) {
+      pause.textContent = paused ? "Play" : "Pause";
+      pause.setAttribute(
+        "aria-label",
+        paused ? "Resume slideshow" : "Pause slideshow",
+      );
+    }
+    app.querySelector(".count").textContent =
+      index + 1 + " / " + m.slides.length;
+    app.querySelector(".caption").textContent = m.slides[index].caption;
+  }
+  function show(direction = 0) {
+    const slide = m.slides[index],
+      previous = view.lastElementChild,
+      layer = document.createElement("div");
+    const token = ++transition;
+    layer.className = "slide";
+    view.querySelectorAll(".slide").forEach((el) => {
+      if (el !== previous) el.remove();
+    });
+    if (previous) {
+      previous.setAttribute("inert", "");
+      previous.querySelector("video")?.pause();
+    }
+    if (film) {
+      const video = document.createElement("video");
+      video.controls = true;
+      video.muted = true;
+      video.playsInline = true;
+      video.poster = media(slide.poster);
+      video.setAttribute("aria-label", slide.caption);
+      video.onended = () => {
+        if (token !== transition) return;
+        unlocked = Math.max(unlocked, index + 1);
+        controls();
+        if (index < m.slides.length - 1) go(1);
+      };
+      video.src = media(slide.file);
+      layer.append(video);
+      if (!document.hidden) video.play().catch(() => {});
+    } else {
+      const image = new Image();
+      image.src = media(slide.file);
+      image.alt = slide.caption;
+      layer.append(image);
+    }
+    view.append(layer);
+    if (direction && !reduced) {
+      const axis = matchMedia("(max-width:700px)").matches ? "X" : "Y";
+      const shift = (value) => "translate" + axis + "(" + value + "%)";
+      const options = { duration: 380, easing: "cubic-bezier(.22,.7,.2,1)" };
+      layer.animate(
+        [{ transform: shift(direction * 100) }, { transform: shift(0) }],
+        options,
+      );
+      if (previous) {
+        const out = previous.animate(
+          [{ transform: shift(0) }, { transform: shift(-direction * 100) }],
+          options,
+        );
+        out.onfinish = () => previous.remove();
+      }
+    } else previous?.remove();
+    controls();
+    schedule();
+  }
+  function go(step) {
+    const target = index + step;
+    if (target < 0 || target >= m.slides.length || (film && target > unlocked))
+      return;
+    index = target;
+    show(step);
+  }
+  prev.onclick = () => go(-1);
+  next.onclick = () => go(1);
+  if (pause)
+    pause.onclick = () => {
+      paused = !paused;
+      if (!paused && index === m.slides.length - 1) {
+        index = 0;
+        show(-1);
+      } else {
+        controls();
+        schedule();
+      }
+    };
+  view.ontouchstart = (e) => {
+    const t = e.changedTouches[0];
+    start = [t.clientX, t.clientY];
+  };
+  view.ontouchend = (e) => {
+    if (!start) return;
+    const t = e.changedTouches[0],
+      dx = t.clientX - start[0],
+      dy = t.clientY - start[1],
+      mobile = matchMedia("(max-width:700px)").matches;
+    const d = mobile ? dx : dy,
+      across = mobile ? dy : dx;
+    if (Math.abs(d) > 45 && Math.abs(d) > Math.abs(across)) go(d < 0 ? 1 : -1);
+    start = null;
+  };
+  view.onwheel = (e) => {
+    if (Math.abs(e.deltaY) < 12 || Date.now() - lastWheel < 600) return;
+    lastWheel = Date.now();
+    go(e.deltaY > 0 ? 1 : -1);
+  };
+  function key(e) {
+    if (e.target.tagName === "VIDEO") return;
+    const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+    if (keys[e.key]) {
+      e.preventDefault();
+      go(keys[e.key]);
+    }
+  }
+  function visibility() {
+    if (document.hidden) view.querySelector("video")?.pause();
+    schedule();
+  }
+  document.addEventListener("keydown", key);
+  document.addEventListener("visibilitychange", visibility);
+  cleanup = () => {
+    transition++;
+    clearTimeout(timer);
+    document.removeEventListener("keydown", key);
+    document.removeEventListener("visibilitychange", visibility);
+    view.querySelectorAll("video").forEach((v) => {
+      v.pause();
+      v.removeAttribute("src");
+      v.load();
+    });
+  };
+  show();
+}
+function route() {
+  cleanup();
+  cleanup = () => {};
+  const current = ++version,
+    hash = location.hash;
+  const memory = memories.find((m) => storyUrl(m.id) === hash),
+    inRoom = hash === "#/room",
+    dark = Boolean(memory || inRoom);
+  document.body.classList.toggle("dark", dark);
+  for (const [id, active] of [
+    ["home-nav", !dark],
+    ["room-nav", inRoom],
+  ]) {
+    const a = document.getElementById(id);
+    if (active) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  }
+  document.title =
+    (memory?.title || (inRoom ? "The memory room" : "My 2026 in Summary")) +
+    " · Anukam Chidalu";
+  if (memory) story(memory);
+  else if (inRoom) room(current);
+  else opening();
+  scrollTo(0, 0);
+  if (current > 1) app.focus({ preventScroll: true });
+}
+addEventListener("hashchange", route);
+route();

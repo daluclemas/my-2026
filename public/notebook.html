@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Field Notes · Sample project</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #eae7d3;
+        color: #242e24;
+        font:
+          16px Georgia,
+          serif;
+        margin: 0;
+        padding: 5vw;
+      }
+      main {
+        max-width: 980px;
+        margin: auto;
+      }
+      nav,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #888d75;
+        padding: 15px 0;
+      }
+      h1 {
+        font: italic clamp(55px, 9vw, 110px) Georgia;
+        margin: 4vh 0;
+      }
+      img {
+        width: 100%;
+        height: 40vh;
+        object-fit: cover;
+      }
+      button {
+        font: inherit;
+        padding: 9px 18px;
+        background: transparent;
+        border: 1px solid #777;
+        cursor: pointer;
+      }
+      small {
+        letter-spacing: 0.15em;
+      }
+      footer {
+        border: 0;
+        gap: 12px;
+      }
+      h2 {
+        margin-bottom: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav><small>OBSERVATION JOURNAL</small><b>2026</b></nav>
+      <h1>Field Notes.</h1>
+      <img id="photo" alt="" />
+      <footer>
+        <div>
+          <small id="number"></small>
+          <h2 id="title"></h2>
+          <p id="text"></p>
+        </div>
+        <button>Turn page →</button>
+      </footer>
+    </main>
+    <script>
+      const entries = [
+        [
+          "mountain",
+          "At the water’s edge",
+          "A wooden cabin sits almost perfectly still in the reflection.",
+        ],
+        [
+          "woods",
+          "Under the canopy",
+          "The light breaks into small patches above the forest floor.",
+        ],
+      ];
+      let index = 0;
+      function render() {
+        const [file, title, text] = entries[index];
+        document.querySelector("img").src = "media/" + file + ".webp";
+        document.querySelector("img").alt = title;
+        document.querySelector("#number").textContent =
+          "FIELD ENTRY / 0" + (index + 1);
+        document.querySelector("#title").textContent = title;
+        document.querySelector("#text").textContent = text;
+      }
+      document.querySelector("button").onclick = () => {
+        index = 1 - index;
+        render();
+      };
+      render();
+    </script>
+  </body>
+</html>
