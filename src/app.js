@@ -1,4 +1,5 @@
 import "./style.css";
+import {review} from "./review.js";
 import { memories, media } from "./memories.js";
 
 const app = document.querySelector("#app");
@@ -7,22 +8,22 @@ let cleanup = () => {},
 const storyUrl = (id) => "#/memory/" + id;
 function opening() {
   const prints = [
-    ["volunteer-summit-cert", "Dalu at SCA Summit", ".jpg"],
-    ["summit-pic-3", "Dalu shinning teeth. Lol", ".jpg"],
-    ["mest-1", "Interview prep", ".jpg"],
-    ["portfoilo-1", "Portfolio Site", ".png"],
+    ["volunteer-summit-cert", "My volunteer certificate", ".jpg"],
+    ["summit-pic-3", "Me, shining teeth. Lol.", ".jpg"],
+    ["mest-1", "Getting ready for MEST", ".jpg"],
+    ["portfoilo-1", "One of my two portfolios", ".png"],
     ["summit-studio-1", "SCA Summit shoot", ".jpg"],
-    ["x-ray", "X-Ray", ".jpg"],
+    ["x-ray", "My hospital X-ray", ".jpg"],
   ];
   app.innerHTML =
-    '<section class="hero"><div class="copy"><div class="byline">My 2026 in summary</div><h1>I <em>survived.</em></h1><p class="quote">My greatest achievement in 2026 was that I survived. As much as I try to downplay it, I went through hell and made it out alive.</p><a class="cta" href="#/room">Walk with me <span aria-hidden="true">→</span></a></div><div class="prints">' +
+    '<section class="hero"><div class="copy"><div class="byline">My 2026 in summary</div><h1>I <em>survived.</em></h1><p class="quote">My greatest achievement in 2026 was that I survived. As much as I try to downplay it, I went through hell and made it out alive.</p><div class="opening-actions"><a class="cta" href="#/room">Walk with me <span aria-hidden="true">→</span></a><a class="review-link" href="#/review">Read my 2026 review</a></div></div><div class="prints">' +
     prints
       .map(
         ([file, title, extension], i) =>
           '<figure class="print p' +
           (i + 1) +
           '"><img src="' +
-          media(file + extension || ".webp") +
+          media(file + (extension || ".webp")) +
           '" alt=""><figcaption>' +
           title +
           "</figcaption></figure>",
@@ -62,7 +63,7 @@ function story(m) {
     start = null,
     transition = 0,
     lastWheel = 0;
-  app.innerHTML = `<article class="story"><div class="viewport" aria-label="Story carousel"></div><aside class="notes"><a class="back" href="#/room" aria-label="Close story and return to the exhibition">×</a><div class="story-copy"><span class="label">${m.type}</span><h1>${m.title}</h1><p>${m.description}</p>${m.link ? '<a class="project-link" href="' + m.link + '" target="_blank" rel="noopener">View project ↗</a>' : ""}</div><div class="playback"><p class="caption"></p><div class="control-row"><span class="count" aria-live="polite"></span>${film ? "" : '<button class="pause"></button>'}<button class="prev" aria-label="Previous slide"><span class="desktop-arrow">↑</span><span class="mobile-arrow">←</span></button><button class="next" aria-label="Next slide"><span class="desktop-arrow">↓</span><span class="mobile-arrow">→</span></button></div></div></aside></article>`;
+  app.innerHTML = `<article class="story"><div class="viewport" aria-label="Story carousel"></div><aside class="notes"><a class="back" href="#/room" aria-label="Close story and return to the exhibition">×</a><div class="story-copy"><span class="label">${m.type}</span><h1>${m.title}</h1><p>${m.description}</p>${m.link ? '<a class="project-link" href="' + m.link + '" target="_blank" rel="noopener">View project ↗</a>' : ""}</div><div class="playback"><div class="slide-links"></div><p class="caption"></p><div class="control-row"><span class="count" aria-live="polite"></span>${film ? "" : '<button class="pause"></button>'}<button class="prev" aria-label="Previous slide"><span class="desktop-arrow">↑</span><span class="mobile-arrow">←</span></button><button class="next" aria-label="Next slide"><span class="desktop-arrow">↓</span><span class="mobile-arrow">→</span></button></div></div></aside></article>`;
   const view = app.querySelector(".viewport"),
     prev = app.querySelector(".prev"),
     next = app.querySelector(".next"),
@@ -87,7 +88,13 @@ function story(m) {
     }
     app.querySelector(".count").textContent =
       index + 1 + " / " + m.slides.length;
-    app.querySelector(".caption").textContent = m.slides[index].caption;
+    const slide = m.slides[index];
+    app.querySelector(".caption").textContent = slide.caption;
+    const links=app.querySelector(".slide-links");
+    links.replaceChildren();
+    for(const item of [...(m.resources || []), ...(slide.link ? [{url:slide.link,label:slide.linkLabel || "Open this portfolio"}] : [])]){
+      const a=document.createElement("a");a.href=item.url;a.textContent=item.label+" ↗";a.target="_blank";a.rel="noopener";links.append(a);
+    }
   }
   function show(direction = 0) {
     const slide = m.slides[index],
@@ -218,13 +225,15 @@ function route() {
     hash = location.hash;
   const memory = memories.find((m) => storyUrl(m.id) === hash),
     inRoom = hash === "#/room",
+    inReview = hash === "#/review",
     dark = Boolean(memory || inRoom);
   document.body.classList.toggle("dark", dark);
   document.title =
-    (memory?.title || (inRoom ? "The memory room" : "My 2026 in Summary")) +
+    (memory?.title || (inRoom ? "The memory room" : inReview ? "My 2026 review" : "My 2026 in Summary")) +
     " · Anukam Chidalu";
   if (memory) story(memory);
   else if (inRoom) room(current);
+  else if (inReview) app.innerHTML=review;
   else opening();
   scrollTo(0, 0);
   if (current > 1) app.focus({ preventScroll: true });

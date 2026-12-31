@@ -548,3 +548,17 @@ body.dark {
     margin-top: 5px;
   }
 }
+
+.opening-actions {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px 22px;margin-top:24px}
+.opening-actions .cta {margin:0}
+.review-link,.review-back,.year-review p a,.slide-links a {text-decoration:underline;text-underline-offset:.2em}
+.year-review {width:min(100%,46rem);margin:auto;padding:clamp(24px,6vw,76px) clamp(20px,5vw,52px);font-size:clamp(17px,2vw,20px);line-height:1.7}
+.review-back {display:inline-block;margin-bottom:3rem;font-size:15px}
+.year-review .byline {justify-content:flex-start}
+.year-review h1 {font-size:clamp(64px,10vw,104px);line-height:1;margin:1rem 0 2rem}
+.year-review h2 {font-size:clamp(32px,5vw,48px);line-height:1.15;margin:2.5rem 0 1rem}
+.year-review p {margin:1.1em 0}
+.review-ending {font:italic clamp(28px,5vw,42px)/1.25 Memoir,Georgia;color:var(--rust)}
+.slide-links {display:flex;flex-wrap:wrap;gap:.5rem 1rem;font-size:14px}
+.slide-links:not(:empty){margin-bottom:1rem}
+@media(max-width:700px){.opening-actions{margin-top:14px;gap:8px 14px}.opening-actions .review-link{font-size:14px}}
