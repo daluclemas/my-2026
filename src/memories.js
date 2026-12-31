@@ -2,6 +2,7 @@ export const media = (name) => import.meta.env.BASE_URL + "media/" + name;
 export const memories = [
   {
     id: "field-notes",
+    projectionImage: "mountain.webp",
     type: "Project",
     title: "Field Notes",
     description:

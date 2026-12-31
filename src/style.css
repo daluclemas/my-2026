@@ -146,7 +146,7 @@ h2 {
   position: absolute;
   bottom: 100%;
   left: 50%;
-  height: 100vh;
+  height: max(150lvh, 1000px);
   width: 1.6px;
   background: repeating-linear-gradient(20deg, #746956 0 2px, #c5b69c 2px 4px);
   transform: rotate(calc(-1 * var(--angle)));
@@ -298,10 +298,7 @@ h2 {
   top: 77%;
   --angle: 6deg;
 }
-.p5:before,
-.p6:before {
-  height: 18vh;
-}
+
 .print {
   animation-iteration-count: 3;
 }
@@ -487,11 +484,7 @@ body.dark {
     top: auto;
     bottom: -7%;
   }
-  .p4:before,
-  .p5:before,
-  .p6:before {
-    height: 8vh;
-  }
+
   .story {
     display: flex;
     flex-direction: column;
