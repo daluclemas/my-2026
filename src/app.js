@@ -16,7 +16,7 @@ function opening() {
     ["x-ray", "My hospital X-ray", ".jpg"],
   ];
   app.innerHTML =
-    '<section class="hero"><div class="copy"><div class="byline">My 2026 in summary</div><h1>I <em>survived.</em></h1><p class="quote">My greatest achievement in 2026 was that I survived. As much as I try to downplay it, I went through hell and made it out alive.</p><div class="opening-actions"><a class="cta" href="#/room">Walk with me <span aria-hidden="true">→</span></a><a class="review-link" href="#/review">Read my 2026 review</a></div></div><div class="prints">' +
+    '<section class="hero"><div class="copy"><div class="byline">My 2026 in summary</div><h1>I <em>survived.</em></h1><p class="quote">My greatest achievement in 2026 was that I survived. As much as I try to downplay it, I went through hell and made it out alive.</p><div class="opening-actions"><a class="review-link" href="#/review">Read my 2026 review</a><a class="cta" href="#/room">Walk with me <span aria-hidden="true">→</span></a></div></div><div class="prints">' +
     prints
       .map(
         ([file, title, extension], i) =>
