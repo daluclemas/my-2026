@@ -28,7 +28,8 @@ export const memories = [
       },
       {
         file: "recovery.jpg",
-        caption: "The first time in months that I didn't have an attack. Day 1 of recovery for me.",
+        caption:
+          "The first time in months that I didn't have an attack. Day 1 of recovery for me.",
       },
     ],
   },
@@ -152,6 +153,27 @@ export const memories = [
       {
         file: "mest-2.png",
         caption: "MEST AI Email",
+      },
+    ],
+  },
+  {
+    id: "portfolio",
+    projectionImage: "portfoilo-1.png",
+    type: "Photographs",
+    title: "Portfolio",
+    description:
+      "I attended my first ever She Code Africa Summit. It was an all expense paid trip by She Code Africa. They said 'Queens! Come let us spoil you' and they did. It was the break and change of environment I needed after my break down. I had so much fun. Went to Sheraton hotel for the first time and experienced eating my first ever buffet. I met other amazing volunteers and made the best noise ever. It was an opportunity to unwind and I am forever grateful for that experience.",
+    link: "",
+    slides: [
+      {
+        file: "portfoilo-1.png",
+        caption: "MEST AI Prep",
+        link:""
+      },
+      {
+        file: "portfolio-2.png",
+        caption: "MEST AI Email",
+        link:""
       },
     ],
   },
