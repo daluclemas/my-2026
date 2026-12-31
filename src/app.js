@@ -115,7 +115,7 @@ function story(m) {
         controls();
         if (index < m.slides.length - 1) go(1);
       };
-      video.src = media(slide.file);
+      video.src = media(slide.file, true);
       layer.append(video);
       if (!document.hidden) video.play().catch(() => {});
     } else {

@@ -1,4 +1,5 @@
-export const media = (name) => import.meta.env.BASE_URL + "media/" + name;
+export const media = (name, external = false) =>
+  external ? name : import.meta.env.BASE_URL + "media/" + name;
 export const memories = [
   {
     id: "summit-cert",
@@ -24,49 +25,80 @@ export const memories = [
     ],
   },
   {
-    id: "summit-film",
-    projectionImage: "summit-studio-2.jpg",
+    id: "volunteer-summit-film",
+    projectionImage: "summit-pic-3.jpg",
     type: "Film",
-    title: "She Code Africa Summit",
+    title: "She Code Africa Volunteer Summit",
     description:
-      "I attended my first ever She Code Africa Summit. It was the break and change of environment I needed after my break down. I had so much fun. Went to Sheraton hotel for the first time and experienced eating my first ever buffet. I met other amazing volunteers and made the best noise ever. It was an opportunity to unwind and I am forever grateful for that experience.",
+      "I attended my first ever She Code Africa Volunteer Summit. It was the break and change of environment I needed after my break down. I had so much fun. Went to Sheraton hotel for the first time and experienced eating my first ever buffet. I met other amazing volunteers and made the best noise ever. It was an opportunity to unwind and I am forever grateful for that experience.",
     link: "",
     slides: [
       {
-        file: "coast.mp4",
-        poster: "summit-studio-1.jpg",
-        caption: "Study I · Along the shore.",
+        file: "https://res.cloudinary.com/dshuuqquj/video/upload/v1798728819/my-2026-review/VID_20260918_061706_tduazo.mp4",
+        poster: "summit-pic-3.jpg",
+        caption: "Breakfast Buffet",
+      },
+      {
+        file: "https://res.cloudinary.com/dshuuqquj/video/upload/v1798728899/my-2026-review/Snapchat-836077629_yundnb.mp4",
+        poster: "summit-pic-3.jpg",
+        caption: "Vibing with volunteers",
+      },
+      {
+        file: "https://res.cloudinary.com/dshuuqquj/video/upload/v1798729108/my-2026-review/3576be7a494e4fb1b5d886f3ef44aa73_dwqdi4.mp4",
+        poster: "summit-pic-3.jpg",
+        caption: "Lunch Buffet at Sheraton Hotel",
+      },
+      {
+        file: "https://res.cloudinary.com/dshuuqquj/video/upload/v1798729018/my-2026-review/Snapchat-22660766_zpy9qi.mp4",
+        poster: "summit-pic-3.jpg",
+        caption: "Vibing with my friend",
+      },
+      {
+        file: "https://res.cloudinary.com/dshuuqquj/video/upload/v1798727877/my-2026-review/vol-summit-film-1_ybyp3x.mp4",
+        poster: "summit-pic-3.jpg",
+        caption: "Volunteer Summit",
       },
     ],
   },
   {
-    id: "quiet-places",
-    type: "Photographs",
-    title: "Quiet places",
-    description:
-      "A collection of places where the light does most of the talking. An evening by the water, a line of mountains, a city seen from above.",
-    slides: [
-      { file: "coast.webp", caption: "The last light across the shore." },
-      { file: "mountain.webp", caption: "A cabin reflected in the lake." },
-      { file: "street.webp", caption: "Rooftops stretching to the horizon." },
-    ],
-  },
-  {
-    id: "in-motion",
+    id: "summit-film",
+    projectionImage: "summit-studio-2.jpg",
     type: "Film",
-    title: "A little motion",
+    title: "She Code Africa Summit Videos",
     description:
-      "Two short, silent studies of light and stillness. The first follows the shoreline. The second takes us into the trees.",
+      "I attended my first ever She Code Africa Summit. It was an all expense paid trip by She Code Africa. They said 'Queens! Come let us spoil you' and they did. It was the break and change of environment I needed after my break down. I had so much fun. Went to Sheraton hotel for the first time and experienced eating my first ever buffet. I met other amazing volunteers and made the best noise ever. It was an opportunity to unwind and I am forever grateful for that experience.",
+    link: "",
     slides: [
       {
-        file: "coast.mp4",
-        poster: "coast.webp",
-        caption: "Study I · Along the shore.",
+        file: "https://res.cloudinary.com/dshuuqquj/video/upload/v1798728547/my-2026-review/VID_20260919_084134_1_cx3xgy.mp4",
+        poster: "summit-studio-1.jpg",
+        caption: "SCA Summit Prep",
       },
       {
-        file: "woods.mp4",
-        poster: "woods.webp",
-        caption: "Study II · Into the woods.",
+        file: "https://res.cloudinary.com/dshuuqquj/video/upload/v1798728677/my-2026-review/VID-20260919-WA0017_nnponr.mp4",
+        poster: "summit-studio-1.jpg",
+        caption: "SCA Summit",
+      },
+    ],
+  },
+
+  {
+    id: "summit-photos",
+    projectionImage: "summit-studio-2.jpg",
+    type: "Photographs",
+    title: "She Code Africa Summit Photos",
+    description:
+      "I attended my first ever She Code Africa Summit. It was an all expense paid trip by She Code Africa. They said 'Queens! Come let us spoil you' and they did. It was the break and change of environment I needed after my break down. I had so much fun. Went to Sheraton hotel for the first time and experienced eating my first ever buffet. I met other amazing volunteers and made the best noise ever. It was an opportunity to unwind and I am forever grateful for that experience.",
+    link: "",
+    slides: [
+      {
+        file: "summit-studio-1.jpg",
+
+        caption: "SCA Summit",
+      },
+      {
+        file: "summit-studio-2.jpg",
+        caption: "SCA Summit",
       },
     ],
   },
