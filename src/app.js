@@ -10,6 +10,9 @@ function opening() {
     ["mountain", "By the lake"],
     ["desk", "At my desk"],
     ["coast", "The last light"],
+    ["woods", "Under the canopy"],
+    ["street", "City lights"],
+    ["notes-lake", "Field notes"],
   ];
   app.innerHTML =
     '<section class="hero"><div class="copy"><div class="byline">My 2026 in summary</div><h1>I <em>survived.</em></h1><p class="quote">My greatest achievement in 2026 was that I survived. As much as I try to downplay it, I went through hell and made it out alive.</p><a class="cta" href="#/room">Walk with me <span aria-hidden="true">→</span></a></div><div class="prints">' +
@@ -28,31 +31,25 @@ function opening() {
     "</div></section>";
 }
 async function room(current) {
-  app.innerHTML =
-    '<section class="room"><div class="room-head"><h1>The memory room.</h1><p>Look around and choose a memory.</p></div><div class="stage" aria-label="Three-dimensional gallery"></div><div class="exhibits">' +
-    memories
-      .map(
-        (m) =>
-          '<a href="' +
-          storyUrl(m.id) +
-          '"><span class="label">' +
-          m.type +
-          "</span>" +
-          m.title +
-          '<span aria-hidden="true">↗</span></a>',
-      )
-      .join("") +
-    "</div></section>";
+  app.innerHTML = `<section class="room" aria-label="Dalu’s 2026 exhibition"><div class="stage" tabindex="0" aria-label="Walk with W and S or the arrow keys. Drag to look around. Press Enter to open the nearest memory."></div><div class="walk"><p>Scroll to walk · Drag to look · Select a projection</p><div><button data-step="-1" aria-label="Walk back">↓</button><button data-step="1" aria-label="Walk forward">↑</button></div></div></section>`;
   const stage = app.querySelector(".stage");
   try {
     const { mountRoom } = await import("./room.js");
     if (version === current)
-      cleanup = mountRoom(stage, memories, (id) => {
-        location.hash = storyUrl(id);
-      });
+      cleanup = mountRoom(
+        stage,
+        memories,
+        (id) => (location.hash = storyUrl(id)),
+      );
   } catch {
+    if (version !== current) return;
+    app.querySelector(".walk").remove();
     stage.innerHTML =
-      '<p class="fallback">Explore the memories using the links below.</p>';
+      '<div class="fallback"><h1>Dalu’s 2026</h1>' +
+      memories
+        .map((m) => '<a href="' + storyUrl(m.id) + '">' + m.title + " ↗</a>")
+        .join("") +
+      "</div>";
   }
 }
 function story(m) {
@@ -65,22 +62,7 @@ function story(m) {
     start = null,
     transition = 0,
     lastWheel = 0;
-  app.innerHTML =
-    '<article class="story"><div><a href="#/room" class="back">← Memory room</a><div class="label">Sample ' +
-    m.type +
-    "</div><h1>" +
-    m.title +
-    "</h1><p>" +
-    m.description +
-    "</p>" +
-    (m.link
-      ? '<a class="project-link" href="' +
-        m.link +
-        '" target="_blank" rel="noopener">View project ↗</a>'
-      : "") +
-    '</div><div class="story-wrap"><div class="viewport" aria-label="Story carousel"></div><div class="control-row"><span class="count" aria-live="polite"></span>' +
-    (!film ? '<button class="pause"></button>' : "") +
-    '<button class="prev" aria-label="Previous slide"><span class="desktop-arrow">↑</span><span class="mobile-arrow">←</span></button><button class="next" aria-label="Next slide"><span class="desktop-arrow">↓</span><span class="mobile-arrow">→</span></button></div><p class="caption"></p></div></article>';
+  app.innerHTML = `<article class="story"><div class="viewport" aria-label="Story carousel"></div><aside class="notes"><a class="back" href="#/room" aria-label="Close story and return to the exhibition">×</a><div class="story-copy"><span class="label">${m.type}</span><h1>${m.title}</h1><p>${m.description}</p>${m.link ? '<a class="project-link" href="' + m.link + '" target="_blank" rel="noopener">View project ↗</a>' : ""}</div><div class="playback"><p class="caption"></p><div class="control-row"><span class="count" aria-live="polite"></span>${film ? "" : '<button class="pause"></button>'}<button class="prev" aria-label="Previous slide"><span class="desktop-arrow">↑</span><span class="mobile-arrow">←</span></button><button class="next" aria-label="Next slide"><span class="desktop-arrow">↓</span><span class="mobile-arrow">→</span></button></div></div></aside></article>`;
   const view = app.querySelector(".viewport"),
     prev = app.querySelector(".prev"),
     next = app.querySelector(".next"),
@@ -238,14 +220,6 @@ function route() {
     inRoom = hash === "#/room",
     dark = Boolean(memory || inRoom);
   document.body.classList.toggle("dark", dark);
-  for (const [id, active] of [
-    ["home-nav", !dark],
-    ["room-nav", inRoom],
-  ]) {
-    const a = document.getElementById(id);
-    if (active) a.setAttribute("aria-current", "page");
-    else a.removeAttribute("aria-current");
-  }
   document.title =
     (memory?.title || (inRoom ? "The memory room" : "My 2026 in Summary")) +
     " · Anukam Chidalu";

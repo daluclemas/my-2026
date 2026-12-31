@@ -1,296 +1,178 @@
 import * as T from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { media } from "./memories.js";
 
-const cameraOffset = { x: 0, y: 0 };
-export function mountRoom(stage, memories, open) {
-  let renderer;
-  try {
-    renderer = new T.WebGLRenderer({
-      antialias: true,
-      alpha: false,
-      powerPreference: "low-power",
-    });
-  } catch {
-    stage.innerHTML =
-      '<p class="fallback">Choose a memory below to enter its story.</p>';
-    return () => {};
-  }
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// The visitor walks down the central aisle. Preserve the viewpoint while a story is open.
+const visit = { z: 7, yaw: 0, pitch: 0 };
+export function mountRoom(stage, entries, open) {
+  const renderer = new T.WebGLRenderer({
+    antialias: true,
+    powerPreference: "low-power",
+  });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = T.PCFSoftShadowMap;
-  renderer.toneMapping = T.ACESFilmicToneMapping;
   stage.append(renderer.domElement);
   const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(38, 1, 0.1, 75);
-  scene.background = new T.Color(0x14201f);
-  scene.fog = new T.FogExp2(0x172422, 0.061);
-  const environment = new RoomEnvironment(),
-    pmrem = new T.PMREMGenerator(renderer);
-  const reflections = pmrem.fromScene(environment, 0.08);
-  scene.environment = reflections.texture;
-  scene.environmentIntensity = 0.45;
-  environment.dispose();
-  pmrem.dispose();
-  const mat = (color, metalness = 0, roughness = 0.7) =>
-    new T.MeshStandardMaterial({ color, metalness, roughness });
-  const slate = mat(0x293734, 0.55, 0.32),
-    trim = mat(0x48605a, 0.8, 0.23),
-    wall = mat(0x293633),
-    floor = mat(0x35423e, 0.45, 0.28);
-  const lamp = new T.MeshBasicMaterial({ color: 0xa3ffe4 });
-  function mesh(parent, geometry, material, x, y, z) {
-    const m = new T.Mesh(geometry, material);
-    m.position.set(x, y, z);
-    parent.add(m);
-    return m;
+    camera = new T.PerspectiveCamera(62, 1, 0.08, 100);
+  scene.background = new T.Color(0x110b10);
+  scene.fog = new T.FogExp2(0x110b10, 0.053);
+  const length = entries.length * 8 + 12,
+    far = 9 - length;
+  const stone = (c) =>
+    new T.MeshStandardMaterial({ color: c, roughness: 0.87 });
+  const walls = stone(0x45262e),
+    floor = stone(0x382a31),
+    ceiling = stone(0x281a21),
+    metal = stone(0x292930);
+  const glow = (c) => new T.MeshBasicMaterial({ color: c });
+  const wine = glow(0x613038);
+  function box(w, h, d, material, x, y, z, parent = scene) {
+    const obj = new T.Mesh(new T.BoxGeometry(w, h, d), material);
+    obj.position.set(x, y, z);
+    parent.add(obj);
+    return obj;
   }
-  const box = (parent, w, h, d, m, x, y, z) =>
-    mesh(parent, new T.BoxGeometry(w, h, d), m, x, y, z);
-  box(scene, 28, 0.15, 25, floor, 0, -0.075, 0).receiveShadow = true;
-  for (let i = -7; i <= 7; i++) box(scene, 1.96, 7, 0.15, wall, i * 2, 3.4, -4);
-  for (const side of [-1, 1]) box(scene, 0.25, 7, 16, wall, side * 8, 3.4, 1);
-  const seam = mat(0x1e2a26);
-  for (let i = -8; i <= 8; i += 2) {
-    box(scene, 0.015, 0.006, 18, seam, i, 0.004, 1);
-    box(scene, 20, 0.006, 0.015, seam, 0, 0.004, i);
+  box(13, 0.12, length, floor, 0, -0.06, 9 - length / 2);
+  box(13, 0.2, length, ceiling, 0, 5.7, 9 - length / 2);
+  for (const x of [-6.4, 6.4]) {
+    box(0.22, 5.7, length, walls, x, 2.85, 9 - length / 2);
+    box(0.09, 0.038, length, wine, x * 0.98, 5.32, 9 - length / 2);
+    box(0.07, 0.022, length, wine, x * 0.98, 0.12, 9 - length / 2);
   }
-  scene.add(new T.HemisphereLight(0xc7e7db, 0x736d5a, 2));
-  const key = new T.DirectionalLight(0xffe1b1, 2.1);
-  key.position.set(-4, 8, 5);
-  key.castShadow = true;
-  key.shadow.camera.left = -7;
-  key.shadow.camera.right = 7;
-  scene.add(key);
-  const models = [],
-    hits = [];
-  function hologram(group, geometry, x, y, z, rotation = 0) {
-    const p = new T.LineSegments(
-      new T.WireframeGeometry(geometry),
-      new T.LineBasicMaterial({
-        color: 0x88ffe5,
-        transparent: true,
-        opacity: 0.4,
-        blending: T.AdditiveBlending,
-      }),
-    );
-    p.position.set(x, y, z);
-    p.rotation.x = rotation;
-    group.add(p);
-    const skin = mesh(
-      group,
-      geometry,
+  for (const z of [9, far]) box(13, 5.7, 0.18, walls, 0, 2.85, z);
+  for (let z = 5; z > far; z -= 8) {
+    box(12.8, 0.24, 0.48, ceiling, 0, 5.39, z);
+    const light = new T.PointLight(0xe5868b, 25, 13);
+    light.position.set(3, 4.9, z);
+    scene.add(light);
+  }
+  scene.add(new T.HemisphereLight(0xe8bcc2, 0x5b4950, 0.84));
+  const textures = [],
+    hits = [],
+    shaders = [];
+  function lettering(text, w, h, color) {
+    const c = document.createElement("canvas");
+    c.width = 1200;
+    c.height = 250;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = color;
+    ctx.font = "italic 138px Georgia";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, 600, 125, 1150);
+    const tex = new T.CanvasTexture(c);
+    tex.colorSpace = T.SRGBColorSpace;
+    textures.push(tex);
+    return new T.Mesh(
+      new T.PlaneGeometry(w, h),
       new T.MeshBasicMaterial({
-        color: 0x50dabc,
+        map: tex,
         transparent: true,
-        opacity: 0.14,
         depthWrite: false,
-        blending: T.AdditiveBlending,
-      }),
-      x,
-      y,
-      z,
-    );
-    skin.rotation.x = rotation;
-    const points = new T.Points(
-      geometry,
-      new T.PointsMaterial({
-        size: 0.018,
-        color: 0xd3fff0,
-        transparent: true,
-        opacity: 0.85,
-      }),
-    );
-    points.position.copy(p.position);
-    points.rotation.copy(p.rotation);
-    group.add(points);
-  }
-  const textures = [];
-  function canvasTexture(w, h, paint) {
-    const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    paint(canvas.getContext("2d"));
-    const texture = new T.CanvasTexture(canvas);
-    texture.colorSpace = T.SRGBColorSpace;
-    textures.push(texture);
-    return texture;
-  }
-  const halo = canvasTexture(128, 128, (ctx) => {
-    const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-    gradient.addColorStop(0, "rgba(87,255,226,.72)");
-    gradient.addColorStop(0.26, "rgba(32,234,207,.36)");
-    gradient.addColorStop(1, "rgba(0,150,133,0)");
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 128, 128);
-  });
-  memories.forEach((entry, i) => {
-    const stand = new T.Group();
-    stand.position.set((i - 1) * 3.35, 0, i === 1 ? -0.48 : 0.25);
-    scene.add(stand);
-    const plinth = box(stand, 1.92, 1.05, 1.24, slate, 0, 0.53, 0);
-    plinth.castShadow = true;
-    const plate = canvasTexture(512, 132, (ctx) => {
-      ctx.fillStyle = "#272f2c";
-      ctx.fillRect(0, 0, 512, 132);
-      ctx.strokeStyle = "#859185";
-      ctx.strokeRect(4, 4, 504, 124);
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#d8e3d7";
-      ctx.font = "20px sans-serif";
-      ctx.fillText(entry.type.toUpperCase(), 256, 41);
-      ctx.fillStyle = "#faf0d8";
-      ctx.font = "46px Georgia";
-      ctx.fillText(entry.title, 256, 96);
-    });
-    mesh(
-      stand,
-      new T.PlaneGeometry(1.48, 0.38),
-      new T.MeshBasicMaterial({ map: plate }),
-      0,
-      0.67,
-      0.623,
-    );
-    const flare = new T.Sprite(
-      new T.SpriteMaterial({
-        map: halo,
-        transparent: true,
-        blending: T.AdditiveBlending,
-        depthWrite: false,
-      }),
-    );
-    flare.position.set(0, 1.25, 0.06);
-    flare.scale.set(1.75, 0.8, 1);
-    stand.add(flare);
-    const haze = flare.clone();
-    haze.position.set(0, 2.22, -0.04);
-    haze.scale.set(2.35, 1.85, 1);
-    stand.add(haze);
-    box(stand, 2.02, 0.09, 1.33, trim, 0, 1.1, 0);
-    box(stand, 2.04, 0.09, 1.35, slate, 0, 0.055, 0);
-    mesh(stand, new T.CylinderGeometry(0.47, 0.47, 0.04, 60), lamp, 0, 1.16, 0);
-    const ring = mesh(
-      stand,
-      new T.TorusGeometry(0.58, 0.011, 6, 64),
-      lamp,
-      0,
-      1.16,
-      0,
-    );
-    ring.rotation.x = Math.PI / 2;
-    const beam = mesh(
-      stand,
-      new T.ConeGeometry(0.63, 1.02, 48, 1, true),
-      new T.MeshBasicMaterial({
-        color: 0x67ffda,
-        transparent: true,
-        opacity: 0.075,
         side: T.DoubleSide,
+      }),
+    );
+  }
+  const signature = lettering("Dalu’s 2026", 8, 1.8, "#e4c8c4");
+  signature.position.set(0, 3.3, far + 0.13);
+  scene.add(signature);
+  const sideTitle = lettering("Dalu’s 2026", 5, 1, "#cc9fa0");
+  sideTitle.position.set(-6.26, 3.8, -1);
+  sideTitle.rotation.y = Math.PI / 2;
+  scene.add(sideTitle);
+  const loader = new T.TextureLoader();
+  let disposed = false;
+  entries.forEach((entry, i) => {
+    const side = i % 2 === 0 ? -1 : 1,
+      group = new T.Group();
+    group.position.set(side * 2.55, 0, -2 - i * 8);
+    group.rotation.y = -side * 0.34;
+    scene.add(group);
+    box(2.65, 0.15, 1.55, metal, 0, 0.075, 0, group);
+    box(1.6, 0.018, 0.29, glow(0x88bcb8), 0, 0.16, 0, group);
+    const slide =
+      entry.type === "Film"
+        ? entry.slides[entry.slides.length - 1]
+        : entry.slides[0];
+    const crop = new T.Vector2(1, 1);
+    const texture = loader.load(media(slide.poster || slide.file), (t) => {
+      if (disposed) {
+        t.dispose();
+        return;
+      }
+      const aspect = t.image.width / t.image.height,
+        frameAspect = 2.65 / 3.28;
+      crop.set(
+        Math.min(1, frameAspect / aspect),
+        Math.min(1, aspect / frameAspect),
+      );
+    });
+    textures.push(texture);
+    // Luminance displaces the image surface. Fine scan lines and dispersed edges let the room show through.
+    const material = new T.ShaderMaterial({
+      uniforms: {
+        picture: { value: texture },
+        crop: { value: crop },
+        clock: { value: 0 },
+      },
+      transparent: true,
+      depthWrite: false,
+      side: T.DoubleSide,
+      vertexShader: `uniform sampler2D picture;uniform vec2 crop;varying float depth;varying vec2 v; void main(){v=uv;vec3 p=position;float l=dot(texture2D(picture,(uv-.5)*crop+.5).rgb,vec3(.299,.587,.114));p.z+=(l-.5)*.38;vec4 mv=modelViewMatrix*vec4(p,1.);depth=-mv.z;gl_Position=projectionMatrix*mv;}`,
+      fragmentShader: `uniform sampler2D picture;uniform float clock;uniform vec2 crop;varying float depth;varying vec2 v;void main(){vec3 c=texture2D(picture,(v-.5)*crop+.5).rgb;float l=dot(c,vec3(.299,.587,.114));float edge=smoothstep(0.,.055,min(min(v.x,1.-v.x),min(v.y,1.-v.y)));float scan=.89+.11*sin(v.y*550.+clock)/(1.+fwidth(v.y)*240.);vec3 rgb=mix(vec3(.07,.22,.26),vec3(.71,1.,.93),l)*.78+c*.32;gl_FragColor=vec4(rgb*scan,edge*(.30+.7*l)*exp(-.042*max(0.,depth-5.)));}`,
+    });
+    shaders.push(material);
+    const picture = new T.Mesh(
+      new T.PlaneGeometry(2.65, 3.28, 96, 96),
+      material,
+    );
+    picture.position.y = 2.2;
+    group.add(picture);
+    picture.userData.id = entry.id;
+    hits.push(picture);
+    const mist = new T.Mesh(
+      new T.ConeGeometry(1.17, 1.55, 48, 1, true),
+      new T.ShaderMaterial({
+        transparent: true,
         depthWrite: false,
         blending: T.AdditiveBlending,
+        side: T.DoubleSide,
+        vertexShader:
+          "varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+        fragmentShader:
+          "varying vec2 v;void main(){float a=pow(v.y,2.)*.19;gl_FragColor=vec4(.25,.86,.82,a);}",
       }),
-      0,
-      1.67,
-      0,
     );
-    beam.rotation.z = Math.PI;
-    const glow = new T.PointLight(0x5affce, 6, 4);
-    glow.position.set(0, 1.4, 0.18);
-    stand.add(glow);
-    const model = new T.Group();
-    model.position.y = 2.24;
-    stand.add(model);
-    models.push(model);
-    if (entry.type === "Project") {
-      hologram(
-        model,
-        new T.BoxGeometry(1.42, 0.88, 0.07, 10, 7, 1),
-        0,
-        0.12,
-        0,
-        -0.12,
-      );
-      hologram(
-        model,
-        new T.BoxGeometry(1.48, 0.06, 0.88, 12, 1, 7),
-        0,
-        -0.34,
-        0.39,
-      );
-    } else if (entry.type === "Photographs") {
-      hologram(model, new T.BoxGeometry(1.4, 0.85, 0.52, 9, 5, 3), 0, 0, 0);
-      hologram(
-        model,
-        new T.CylinderGeometry(0.32, 0.38, 0.33, 28, 3),
-        0.04,
-        0,
-        0.39,
-        Math.PI / 2,
-      );
-      hologram(model, new T.BoxGeometry(0.44, 0.16, 0.34), -0.25, 0.48, 0);
-    } else {
-      hologram(
-        model,
-        new T.BoxGeometry(1.16, 0.55, 0.55, 8, 4, 3),
-        0,
-        -0.18,
-        0,
-      );
-      for (const x of [-0.32, 0.32])
-        hologram(model, new T.TorusGeometry(0.27, 0.067, 6, 22), x, 0.32, 0);
-      hologram(
-        model,
-        new T.CylinderGeometry(0.18, 0.24, 0.3, 18),
-        0.61,
-        -0.14,
-        0.05,
-        Math.PI / 2,
-      );
-    }
-    const hit = mesh(
-      stand,
-      new T.BoxGeometry(2.2, 3, 1.5),
-      new T.MeshBasicMaterial({ visible: false }),
-      0,
-      1.5,
-      0.1,
-    );
-    hit.userData.id = entry.id;
-    hits.push(hit);
+    mist.rotation.z = Math.PI;
+    mist.scale.z = 0.45;
+    mist.position.y = 0.94;
+    group.add(mist);
+    const light = new T.PointLight(0x88efdc, 12, 5);
+    light.position.set(0, 0.47, 0.18);
+    group.add(light);
+    const title = lettering(entry.title, 2.45, 0.45, "#bcd8cc");
+    title.position.set(0, 0.41, 0.82);
+    group.add(title);
   });
-  const ray = new T.Raycaster(),
+  const abort = new AbortController(),
+    listen = (el, name, fn, opts = {}) =>
+      el.addEventListener(name, fn, { ...opts, signal: abort.signal });
+  const clamp = T.MathUtils.clamp,
+    keys = new Set(),
+    ray = new T.Raycaster(),
     pointer = new T.Vector2();
-  let down = null,
+  let z = visit.z,
+    yaw = visit.yaw,
+    pitch = visit.pitch,
+    drag = null,
     frame = 0,
-    camX = 0,
-    camY = 0,
-    started = performance.now();
-  function resize() {
-    const { clientWidth: w, clientHeight: h } = stage;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
+    last = 0;
+  function advance(n) {
+    visit.z = clamp(visit.z - n, far + 1.8, 7.8);
   }
-  const observer = new ResizeObserver(resize);
-  observer.observe(stage);
-  resize();
-  function draw(time) {
-    const mobile = stage.clientWidth < 650;
-    camX += (cameraOffset.x - camX) * 0.085;
-    camY += (cameraOffset.y - camY) * 0.085;
-    const z = mobile ? 7.4 : Math.max(6.1, 10.1 / (camera.aspect * 0.68));
-    const targetX = mobile ? camX * 3.4 : camX * 0.37;
-    camera.position.set(targetX + camX * 0.48, 2.5 + camY * 0.3, z);
-    camera.lookAt(targetX, 1.53, -0.1);
-    models.forEach((m, i) => {
-      const t = reduced ? 0 : (time - started) / 1000;
-      m.rotation.y = -0.26 + Math.sin(t * 0.55 + i) * 0.22;
-      m.position.y = 2.27 + Math.sin(t * 1.15 + i) * 0.045;
-    });
-    renderer.render(scene, camera);
-    frame = requestAnimationFrame(draw);
+  function nearest() {
+    const index = clamp(Math.round(-z / 8), 0, entries.length - 1);
+    return entries[index];
   }
-  function hitAt(e) {
+  function hit(e) {
     const r = stage.getBoundingClientRect();
     pointer.set(
       ((e.clientX - r.left) / r.width) * 2 - 1,
@@ -299,46 +181,101 @@ export function mountRoom(stage, memories, open) {
     ray.setFromCamera(pointer, camera);
     return ray.intersectObjects(hits)[0]?.object.userData.id;
   }
-  stage.onpointerdown = (e) => {
-    down = { x: e.clientX, y: e.clientY, start: cameraOffset.x };
+  listen(
+    stage,
+    "wheel",
+    (e) => {
+      e.preventDefault();
+      advance(clamp(e.deltaY * (e.deltaMode ? 16 : 1) * 0.014, -2, 2));
+    },
+    { passive: false },
+  );
+  listen(stage, "pointerdown", (e) => {
+    stage.focus();
     stage.setPointerCapture(e.pointerId);
-  };
-  stage.onpointermove = (e) => {
-    const r = stage.getBoundingClientRect();
-    if (e.pointerType === "mouse" && !down && !reduced) {
-      cameraOffset.x = ((e.clientX - r.left) / r.width - 0.5) * 2;
-      cameraOffset.y = 0.5 - (e.clientY - r.top) / r.height;
-    }
-    if (down)
-      cameraOffset.x = T.MathUtils.clamp(
-        down.start - ((e.clientX - down.x) / r.width) * 2,
-        -1,
-        1,
-      );
-    stage.style.cursor = hitAt(e) ? "pointer" : "grab";
-  };
-  stage.onpointerup = (e) => {
-    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8) {
-      const id = hitAt(e);
+    drag = { x: e.clientX, y: e.clientY, yaw: visit.yaw, pitch: visit.pitch };
+  });
+  listen(stage, "pointermove", (e) => {
+    if (drag) {
+      visit.yaw = drag.yaw + (e.clientX - drag.x) * 0.006;
+      visit.pitch = clamp(drag.pitch + (e.clientY - drag.y) * 0.003, -0.6, 0.6);
+    } else stage.style.cursor = hit(e) ? "pointer" : "grab";
+  });
+  listen(stage, "pointerup", (e) => {
+    if (drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7) {
+      const id = hit(e);
       if (id) open(id);
     }
-    down = null;
-  };
-  stage.onpointercancel = () => {
-    down = null;
-  };
+    drag = null;
+  });
+  listen(stage, "pointercancel", () => (drag = null));
+  listen(window, "keydown", (e) => {
+    if (e.target.closest("button") && e.key === "Enter") return;
+    const key = e.key.toLowerCase();
+    if (
+      [
+        "arrowup",
+        "arrowdown",
+        "arrowleft",
+        "arrowright",
+        "w",
+        "s",
+        "a",
+        "d",
+        "enter",
+      ].includes(key)
+    ) {
+      e.preventDefault();
+      keys.add(key);
+      if (key === "enter" && !e.repeat) open(nearest().id);
+    }
+  });
+  listen(window, "keyup", (e) => keys.delete(e.key.toLowerCase()));
+  listen(window, "blur", () => keys.clear());
+  stage.parentElement
+    .querySelectorAll("[data-step]")
+    .forEach((btn) =>
+      listen(btn, "click", () => advance(Number(btn.dataset.step) * 2.2)),
+    );
+  const observer = new ResizeObserver(() => {
+    const w = stage.clientWidth,
+      h = stage.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  });
+  observer.observe(stage);
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function draw(t) {
+    const dt = Math.min(0.06, (t - last) / 1000);
+    last = t;
+    if (keys.has("w") || keys.has("arrowup")) advance(dt * 4);
+    if (keys.has("s") || keys.has("arrowdown")) advance(-dt * 4);
+    if (keys.has("a") || keys.has("arrowleft")) visit.yaw += dt * 1.25;
+    if (keys.has("d") || keys.has("arrowright")) visit.yaw -= dt * 1.25;
+    const k = reduced ? 1 : 1 - Math.exp(-dt * 12);
+    z += (visit.z - z) * k;
+    yaw += (visit.yaw - yaw) * k;
+    pitch += (visit.pitch - pitch) * k;
+    camera.position.set(0, 1.75, z);
+    camera.rotation.order = "YXZ";
+    camera.rotation.set(pitch, yaw, 0);
+    shaders.forEach((s) => (s.uniforms.clock.value = reduced ? 0 : t * 0.0015));
+    renderer.render(scene, camera);
+    frame = requestAnimationFrame(draw);
+  }
   frame = requestAnimationFrame(draw);
   return () => {
-    cancelAnimationFrame(frame);
+    disposed = true;
+    abort.abort();
     observer.disconnect();
-    const resources = new Set();
+    cancelAnimationFrame(frame);
+    const used = new Set(textures);
     scene.traverse((o) => {
-      if (o.geometry) resources.add(o.geometry);
-      if (o.material) resources.add(o.material);
+      if (o.geometry) used.add(o.geometry);
+      if (o.material) used.add(o.material);
     });
-    resources.forEach((r) => r.dispose());
-    textures.forEach((texture) => texture.dispose());
-    reflections.dispose();
+    used.forEach((r) => r.dispose());
     renderer.dispose();
     renderer.forceContextLoss();
   };
