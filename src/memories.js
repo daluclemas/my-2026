@@ -1,21 +1,56 @@
 export const media = (name) => import.meta.env.BASE_URL + "media/" + name;
 export const memories = [
   {
-    id: "field-notes",
-    projectionImage: "mountain.webp",
-    type: "Project",
-    title: "Field Notes",
+    id: "summit-cert",
+    projectionImage: "volunteer-summit-cert.jpg",
+    type: "Photographs",
+    title: "SCA Volunteer Summit",
     description:
-      "A little notebook for the things you notice on a walk. This sample project gathers photographs and observations into a pocket-sized field guide.",
-    link: "./notebook.html",
+      "I attended my first ever She Code Africa Volunteer Summit. It was the break and change of environment I needed after my break down. I had so much fun. Went to Sheraton hotel for the first time and experienced eating my first ever buffet. I met other amazing volunteers and made the best noise ever. It was an opportunity to unwind and I am forever grateful for that experience.",
+    link: "",
     slides: [
       {
-        file: "notes-lake.webp",
-        caption: "The lakeside entry in the notebook.",
+        file: "summit-pic-1.jpg",
+        caption: "Group picture of volunteers",
       },
       {
-        file: "notes-forest.webp",
-        caption: "A second entry, under the trees.",
+        file: "sca-summit-2.jpg",
+        caption: "A picture of me and a volunteer I met.",
+      },
+      {
+        file: "summit-pic-3.jpg",
+        caption: "A rare picture of me shinning teeth",
+      },
+    ],
+  },
+  {
+    id: "summit-film",
+    projectionImage: "volunteer-summit-cert.jpg",
+    type: "Film",
+    title: "SCA Volunteer Summit",
+    description:
+      "I attended my first ever She Code Africa Volunteer Summit. It was the break and change of environment I needed after my break down. I had so much fun. Went to Sheraton hotel for the first time and experienced eating my first ever buffet. I met other amazing volunteers and made the best noise ever. It was an opportunity to unwind and I am forever grateful for that experience.",
+    link: "",
+    slides: [
+      {
+        file: "coast.mp4",
+        poster: "summit-pic-3.jpg",
+        caption: "Study I · Along the shore.",
+      },
+      {
+        file: "summit-pic-1.jpg",
+        caption: "Group picture of volunteers",
+        poster: "summit-pic-3.jpg",
+      },
+      {
+        file: "sca-summit-2.jpg",
+        caption: "A picture of me and a volunteer I met.",
+        poster: "summit-pic-3.jpg",
+      },
+      {
+        file: "summit-pic-3.jpg",
+        caption: "A rare picture of me shinning teeth",
+        poster: "summit-pic-3.jpg",
       },
     ],
   },

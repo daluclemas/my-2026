@@ -7,22 +7,22 @@ let cleanup = () => {},
 const storyUrl = (id) => "#/memory/" + id;
 function opening() {
   const prints = [
-    ["mountain", "By the lake"],
-    ["desk", "At my desk"],
-    ["coast", "The last light"],
-    ["woods", "Under the canopy"],
-    ["street", "City lights"],
-    ["notes-lake", "Field notes"],
+    ["volunteer-summit-cert", "Dalu at SCA Summit", ".jpg"],
+    ["summit-pic-3", "Dalu shinning teeth. Lol", ".jpg"],
+    ["mest-1", "Interview prep", ".jpg"],
+    ["portfoilo-1", "Portfolio Site", ".png"],
+    ["summit-studio-1", "SCA Summit shoot", ".jpg"],
+    ["x-ray", "X-Ray", ".jpg"],
   ];
   app.innerHTML =
     '<section class="hero"><div class="copy"><div class="byline">My 2026 in summary</div><h1>I <em>survived.</em></h1><p class="quote">My greatest achievement in 2026 was that I survived. As much as I try to downplay it, I went through hell and made it out alive.</p><a class="cta" href="#/room">Walk with me <span aria-hidden="true">→</span></a></div><div class="prints">' +
     prints
       .map(
-        ([file, title], i) =>
+        ([file, title, extension], i) =>
           '<figure class="print p' +
           (i + 1) +
           '"><img src="' +
-          media(file + ".webp") +
+          media(file + extension || ".webp") +
           '" alt=""><figcaption>' +
           title +
           "</figcaption></figure>",
