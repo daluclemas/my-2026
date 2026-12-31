@@ -32,7 +32,8 @@ function opening() {
     "</div></section>";
 }
 async function room(current) {
-  app.innerHTML = `<section class="room" aria-label="Dalu’s 2026 exhibition"><div class="stage" tabindex="0" aria-label="Walk with W and S or the arrow keys. Drag to look around. Press Enter to open the nearest memory."></div><div class="walk"><p>Scroll to walk · Drag to look · Select a projection</p><div><button data-step="-1" aria-label="Walk back">↓</button><button data-step="1" aria-label="Walk forward">↑</button></div></div></section>`;
+  app.innerHTML = `<section class="room" aria-label="Dalu’s 2026 exhibition"><div class="stage" tabindex="0" aria-label="Walk with W and S or the arrow keys. Drag to look around. Press Enter to open the nearest memory."></div><div class="walk"><p>Scroll to walk · Drag to look · Select a projection</p><div class="walk-controls"><button class="room-back" type="button" aria-label="Back to opening page">← Back</button><button data-step="-1" aria-label="Walk back">↓</button><button data-step="1" aria-label="Walk forward">↑</button></div></div></section>`;
+  app.querySelector(".room-back").onclick = () => { location.hash = "#/"; };
   const stage = app.querySelector(".stage");
   try {
     const { mountRoom } = await import("./room.js");
@@ -44,7 +45,7 @@ async function room(current) {
       );
   } catch {
     if (version !== current) return;
-    app.querySelector(".walk").remove();
+    app.querySelectorAll(".walk p, .walk [data-step]").forEach(el => el.remove());
     stage.innerHTML =
       '<div class="fallback"><h1>Dalu’s 2026</h1>' +
       memories

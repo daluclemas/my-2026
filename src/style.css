@@ -386,6 +386,16 @@ body.dark {
   display: inline-grid;
   place-items: center;
 }
+.walk-controls {
+  display: flex;
+  align-items: center;
+}
+.walk .room-back {
+  width: auto;
+  padding: 0 14px;
+  border-radius: 24px;
+  margin-right: 7px;
+}
 .walk button {
   pointer-events: auto;
   margin: 0 3px;
