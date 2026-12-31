@@ -267,10 +267,14 @@ h2 {
 }
 .copy { grid-area: 1 / 2 / 4 / 3; width: min(100%,600px); }
 .prints { display: contents; }
+@media (min-width: 701px) {
+  .hero { gap: 12px 3vw; padding: 24px 3vw; }
+  .print img { aspect-ratio: 1.46; }
+}
 .print {
   position: relative;
-  width: clamp(110px,min(17vw,19svh),215px);
-  max-width: 88%;
+  width: clamp(120px, 17vw, 300px);
+  max-width: 100%;
   animation-iteration-count: 3;
 }
 .print figcaption { font-size: clamp(15px,1.2vw,20px); overflow-wrap: anywhere; }
@@ -427,7 +431,7 @@ body.dark {
   .quote { font-size:16px; line-height:1.45; }
   .cta { margin-top:16px; padding:12px 20px; }
   .print {
-    width:min(100%,19svh,150px);
+    width: min(100%, 28vw, 176px);
     max-width:100%;
     justify-self:center;
     padding:5px 5px 0;
