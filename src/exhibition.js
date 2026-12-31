@@ -46,7 +46,9 @@ export function furnish(scene, far, box, loader, textures, halo) {
   });
   const oak = new T.MeshStandardMaterial({ color: 0x98634e, roughness: 0.57 });
   const matte = new T.MeshBasicMaterial({ color: 0xaca199 });
-  const works = ["woods", "coast", "street", "mountain", "desk"];
+  const landscapes = ["volunteer-summit-cert", "summit-pic-3", "sca-summit-2", "summit-pic-1"];
+  const portraits = ["summit-studio-1", "mest-1", "summit-studio-2"];
+  const wallTextures = new Map();
   for (const side of [-1, 1]) {
     for (let i = 0, z = 1.4; z > far + 1; i++, z -= 5.6) {
       if (side === -1 && i === 0) continue;
@@ -62,17 +64,23 @@ export function furnish(scene, far, box, loader, textures, halo) {
       box(w + 0.24, h + 0.24, 0.13, graphite, 0, 2.46, 0.1, bay);
       box(w + 0.18, h + 0.18, 0.06, brass, 0, 2.46, 0.18, bay);
       box(w + 0.14, h + 0.14, 0.025, matte, 0, 2.46, 0.22, bay);
-      const file = works[(i + (side === 1 ? 1 : 0)) % works.length];
-      const tex = loader.load(media(file + ".webp"), (t) => {
-        const ratio = w / h / (t.image.width / t.image.height);
-        t.repeat.set(Math.min(1, ratio), Math.min(1, 1 / ratio));
-        t.offset.set((1 - t.repeat.x) / 2, (1 - t.repeat.y) / 2);
-      });
-      tex.colorSpace = T.SRGBColorSpace;
-      textures.push(tex);
+      const photos = wide ? landscapes : portraits;
+      const index = Math.floor(i / 2) + (side === -1 ? 1 : 0);
+      const file = photos[index % photos.length];
+      let tex = wallTextures.get(file);
+      if (!tex) {
+        tex = loader.load(media("wall/" + file + ".webp"), (loaded) => {
+          const ratio = (w / h) / (loaded.image.width / loaded.image.height);
+          loaded.repeat.set(Math.min(1, ratio), Math.min(1, 1 / ratio));
+          loaded.offset.set((1 - loaded.repeat.x) / 2, (1 - loaded.repeat.y) * 0.68);
+        });
+        tex.colorSpace = T.SRGBColorSpace;
+        wallTextures.set(file, tex);
+        textures.push(tex);
+      }
       const print = new T.Mesh(
         new T.PlaneGeometry(w, h),
-        new T.MeshBasicMaterial({ map: tex, color: 0xa69a8d }),
+        new T.MeshBasicMaterial({ map: tex, color: 0xf1e8dc }),
       );
       print.position.set(0, 2.46, 0.242);
       bay.add(print);
